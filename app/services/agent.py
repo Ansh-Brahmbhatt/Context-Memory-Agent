@@ -17,7 +17,7 @@ from app.services.memory_service import (
     memory_to_dict,
     retrieve_memories,
 )
-from app.services.openai_service import generate_text, is_configured
+from app.services.llm_service import generate_text, is_configured
 
 logger = logging.getLogger(__name__)
 

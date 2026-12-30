@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 import uuid
 import hmac
 from datetime import datetime, timezone
@@ -20,7 +21,7 @@ from app.models import Conversation, Memory, Message, utc_now
 from app.schemas import ChatRequest, MemoryCreateRequest, MemoryUpdateRequest
 from app.services.agent import run_agent
 from app.services.memory_service import create_manual_memory, memory_to_dict, retrieve_memories
-from app.services.openai_service import is_configured
+from app.services.llm_service import is_configured, usage_context
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -103,9 +104,10 @@ def health() -> dict[str, str]:
 def status(request: Request, response: Response) -> dict[str, object]:
     resolve_owner(request, response)
     return {
-        "openai_configured": is_configured(),
+        "llm_configured": is_configured(),
+        "provider": settings.llm_provider,
         "access_required": bool(settings.app_access_password),
-        "model": settings.openai_model,
+        "model": settings.llm_model,
         "embedding_model": settings.embedding_model,
         "environment": settings.app_env,
     }
@@ -204,6 +206,8 @@ def chat(
     db.commit()
     db.refresh(user_message)
 
+    started_at = time.perf_counter()
+    usage_context.set({})
     try:
         result = run_agent(
             db=db,
@@ -233,6 +237,16 @@ def chat(
         "memories_added": result["memories_added"],
         "memories_updated": result["memories_updated"],
         "retrieved_memories": result["retrieved_memories"],
+        "stats": {
+            "provider": settings.llm_provider,
+            "model": settings.llm_model,
+            "latency_ms": round((time.perf_counter() - started_at) * 1000),
+            "prompt_tokens": usage_context.get().get("prompt_tokens"),
+            "completion_tokens": usage_context.get().get("completion_tokens"),
+            "memories_retrieved": len(result["retrieved_memories"]),
+            "memories_added": result["memories_added"],
+            "memories_updated": result["memories_updated"],
+        },
     }
 
 
@@ -286,7 +300,7 @@ def update_memory(
         raise HTTPException(status_code=404, detail="Memory not found")
     if payload.content is not None:
         memory.content = payload.content.strip()
-        from app.services.openai_service import create_embedding
+        from app.services.llm_service import create_embedding
         memory.embedding = create_embedding(memory.content)
     if payload.category is not None:
         memory.category = payload.category

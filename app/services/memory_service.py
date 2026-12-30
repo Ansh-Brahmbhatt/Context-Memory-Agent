@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models import Memory, utc_now
-from app.services.openai_service import generate_text, is_configured, create_embedding
+from app.services.llm_service import generate_text, is_configured, create_embedding
 
 logger = logging.getLogger(__name__)
 VALID_CATEGORIES = {"preference", "profile", "goal", "project", "work", "education", "general"}

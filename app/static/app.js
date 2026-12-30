@@ -67,6 +67,16 @@ function addMessage(role, content, meta = "") {
   $("#chat-scroll").scrollTop = $("#chat-scroll").scrollHeight;
 }
 
+
+function renderStats(stats = {}) {
+  $("#stat-model").textContent = `${stats.provider || "?"} / ${stats.model || "?"}`;
+  $("#stat-latency").textContent = stats.latency_ms == null ? "?" : `${(stats.latency_ms / 1000).toFixed(2)} s`;
+  const tokens = stats.prompt_tokens == null && stats.completion_tokens == null
+    ? "Unavailable" : `${stats.prompt_tokens ?? "?"} / ${stats.completion_tokens ?? "?"}`;
+  $("#stat-tokens").textContent = tokens;
+  $("#stat-memories").textContent = `${stats.memories_retrieved ?? 0} retrieved ? +${stats.memories_added ?? 0} / ~${stats.memories_updated ?? 0}`;
+}
+
 function showChat() {
   $("#welcome-screen").classList.add("hidden");
   $("#messages").classList.remove("hidden");
@@ -85,13 +95,13 @@ async function loadStatus() {
     accessRequired = Boolean(status.access_required);
     if (accessRequired && !accessPassword) await requestAccess();
     const pill = $("#api-status");
-    if (status.openai_configured) {
+    if (status.llm_configured) {
       pill.classList.add("ready");
-      pill.innerHTML = "<i></i> OpenAI connected";
+      pill.innerHTML = `<i></i> ${status.provider} ? ${status.model}`;
     } else {
       pill.classList.remove("ready");
       pill.innerHTML = "<i></i> API key needed";
-      pill.title = "Set OPENAI_API_KEY in the server environment to enable full AI responses.";
+      pill.title = "Configure the selected LLM provider on the server to enable AI responses.";
     }
   } catch (error) {
     console.error(error);
@@ -152,6 +162,7 @@ async function sendMessage(message) {
     });
     currentConversationId = result.conversation_id;
     let meta = "";
+    renderStats(result.stats);
     if (result.memories_added || result.memories_updated) {
       const parts = [];
       if (result.memories_added) parts.push(`${result.memories_added} memory saved`);
