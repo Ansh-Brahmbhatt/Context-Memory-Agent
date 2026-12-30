@@ -74,7 +74,9 @@ function renderStats(stats = {}) {
   const tokens = stats.prompt_tokens == null && stats.completion_tokens == null
     ? "Unavailable" : `${stats.prompt_tokens ?? "?"} / ${stats.completion_tokens ?? "?"}`;
   $("#stat-tokens").textContent = tokens;
-  $("#stat-memories").textContent = `${stats.memories_retrieved ?? 0} retrieved ? +${stats.memories_added ?? 0} / ~${stats.memories_updated ?? 0}`;
+  $("#stat-memories").textContent = `${stats.memories_retrieved ?? 0} retrieved · +${stats.memories_added ?? 0} / ~${stats.memories_updated ?? 0}`;
+  $("#stat-agents").textContent = Array.isArray(stats.agents_invoked) && stats.agents_invoked.length
+    ? stats.agents_invoked.join(" → ") : "Not reported";
 }
 
 function showChat() {

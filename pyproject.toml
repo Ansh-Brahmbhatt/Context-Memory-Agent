@@ -1,7 +1,7 @@
 [project]
 name = "context-memory-agent"
-version = "1.0.0"
-description = "A context-aware assistant with persistent memory, semantic retrieval, LangGraph orchestration, and MCP tools."
+version = "1.1.0"
+description = "A context-aware assistant with persistent memory, supervisor-led multi-agent LangGraph orchestration, and MCP tools."
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]

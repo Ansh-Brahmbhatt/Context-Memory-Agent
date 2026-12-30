@@ -7,7 +7,7 @@ A context-aware AI assistant that extracts durable facts from conversations, sto
 - **Memory extraction:** identifies stable preferences, profile facts, goals, work, education, and project context from a user's latest message.
 - **Memory retrieval:** ranks active memories using OpenAI embeddings (`text-embedding-3-small`), lexical fallback, importance, and recency weighting.
 - **Memory lifecycle:** deduplicates similar memories, updates replaced facts, and lets users edit or archive memories.
-- **Agent orchestration:** uses a LangGraph workflow with retrieval, extraction, memory-update, and answer-generation nodes.
+- **Multi-agent orchestration:** uses a LangGraph supervisor to conditionally delegate to retrieval, memory management, memory administration, and conversation specialists.
 - **MCP integration:** exposes `search_memories`, `list_memories`, `save_memory`, and `archive_memory` to external MCP-compatible agents.
 - **Web application:** a responsive chat interface with a visible memory library and session-level data controls.
 - **Deployment:** Docker Compose for local development and a Render Blueprint for hosted deployment.
@@ -17,20 +17,25 @@ A context-aware AI assistant that extracts durable facts from conversations, sto
 ```mermaid
 flowchart TD
     A[Browser chat UI] --> B[FastAPI]
-    B --> C[LangGraph orchestrator]
-    C --> D[Retrieve relevant memories]
-    C --> E[Extract durable information]
-    E --> F[Memory lifecycle manager]
-    D --> G[(PostgreSQL)]
+    B --> C[Supervisor agent]
+    C -->|Context needed| D[Retrieval agent]
+    C -->|Explicit memory write| F[Memory manager]
+    C -->|Memory library request| E[Memory librarian]
+    D -->|Durable information detected| F[Memory manager]
+    D -->|No update needed| G[Conversation agent]
     F --> G
-    D --> H[Context builder]
-    H --> I[OpenAI Responses API]
-    I --> B
+    E --> G
+    D <--> H[(SQLite / PostgreSQL)]
+    F <--> H
+    E --> H
+    G --> I[FastAPI response]
     J[MCP client] <--> K[MCP server]
-    K --> G
+    K <--> H
 ```
 
-The application stores embeddings as JSON vectors in PostgreSQL and ranks them in the application process. This keeps the demo deployable without requiring a database vector extension. Retrieval combines semantic similarity, lexical fallback, importance, and a 90-day exponential recency signal. For very large memory collections, replace this retrieval layer with pgvector or a dedicated vector database and add offline evaluation.
+The supervisor chooses a conditional path for each request. Ordinary chat delegates to retrieval and response generation; explicit remember instructions can route directly to the memory manager, while other memory writes are conditional on supervisor classification. Memory-library requests go to a read-only librarian agent. Explicit forget requests produce candidate matches but do not silently archive data; the user confirms by using the archive control in the memory panel. See [the orchestration design](docs/agent-orchestration.md).
+
+The application stores embeddings as JSON vectors in the configured SQL database and ranks them in the application process. Retrieval combines semantic similarity, lexical fallback, importance, and a 90-day exponential recency signal. For very large memory collections, replace this retrieval layer with pgvector or a dedicated vector database and add offline evaluation.
 
 ## Requirements
 
@@ -172,13 +177,15 @@ pytest -q
 ```text
 context-memory-agent/
 ├── app/
-│   ├── services/       # OpenAI, memory and LangGraph workflow
+│   ├── agents/         # Supervisor and specialist agent implementations
+│   ├── services/       # LLM, memory and LangGraph orchestration services
 │   ├── static/         # Web UI
 │   ├── db.py            # SQLAlchemy engine and sessions
 │   ├── main.py          # FastAPI routes
 │   ├── mcp_server.py    # Standalone MCP tools
 │   └── models.py        # Conversation, Message, Memory
-├── tests/
+├── tests/              # Unit tests for memory and supervisor routing
+├── docs/               # Architecture and orchestration notes
 ├── .github/workflows/  # CI
 ├── Dockerfile
 ├── docker-compose.yml

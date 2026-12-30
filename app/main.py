@@ -28,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Context Memory Agent",
-    description="A context-aware assistant with persistent memory, semantic retrieval, and MCP tools.",
-    version="1.0.0",
+    description="A context-aware assistant with supervisor-led multi-agent orchestration, persistent memory, and MCP tools.",
+    version="1.1.0",
 )
 STATIC_DIR = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -246,6 +246,10 @@ def chat(
             "memories_retrieved": len(result["retrieved_memories"]),
             "memories_added": result["memories_added"],
             "memories_updated": result["memories_updated"],
+            "agents_invoked": result.get("agents_invoked", []),
+            "orchestration_route": result.get("orchestration_route", "chat"),
+            "routing_reason": result.get("routing_reason", ""),
+            "memory_error": result.get("memory_error"),
         },
     }
 
