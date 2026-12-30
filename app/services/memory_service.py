@@ -84,13 +84,14 @@ def _heuristic_extract(text: str) -> list[dict[str, Any]]:
     return []
 
 
-def extract_memory_candidates(
-    text: str,
-    existing: list[Memory]
-) -> list[dict[str, Any]]:
+def extract_memory_candidates(text: str, existing: list[Memory]) -> list[dict[str, Any]]:
+    # Preserve the user's exact wording for explicit memory instructions.
+    explicit_candidates = _heuristic_extract(text)
+    if explicit_candidates:
+        return explicit_candidates
 
     if not is_configured():
-        return _heuristic_extract(text)
+        return []
 
     current = [
         {

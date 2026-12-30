@@ -130,7 +130,7 @@ def supervisor_agent(state: AgentState) -> dict[str, Any]:
         plan["admin_query"] = deterministic_plan["admin_query"]
         # Always retrieve memories for ordinary chat.
     # The retrieval agent decides which memories are relevant.
-    if plan["action"] == "chat":
+    if plan["action"] == "chat" and not plan["should_store"]:
         plan["should_retrieve"] = True
 
     # Explicit memory-management commands should be handled by the memory librarian,
@@ -143,5 +143,7 @@ def supervisor_agent(state: AgentState) -> dict[str, Any]:
         "admin_action": plan["action"],
         "admin_query": plan["admin_query"],
         "orchestration_route": route,
+        "memories_added": 0,
+        "memories_updated": 0,
         "agents_invoked": state.get("agents_invoked", []) + ["supervisor"],
     }
