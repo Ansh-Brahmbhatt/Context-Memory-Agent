@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cma-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: context_memory
+      POSTGRES_USER: context_agent
+      POSTGRES_PASSWORD: context_agent_dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - context_memory_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U context_agent -d context_memory"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: context-memory-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://context_agent:context_agent_dev@db:5432/context_memory
+      APP_ENV: development
+      COOKIE_SECURE: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  context_memory_data:

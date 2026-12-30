@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="description" content="A context-aware AI assistant with transparent long-term memory, semantic retrieval, and MCP tools.">
+  <title>Context Memory Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><div class="brand-name">context<span>memory</span></div><div class="brand-subtitle">AGENT WORKSPACE</div></div>
+      </div>
+      <button class="new-chat-btn" id="new-chat"><span class="plus">＋</span> New conversation</button>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="chat"><span class="nav-icon">◈</span> Assistant <span class="nav-dot"></span></button>
+      <button class="nav-item" data-view="memories"><span class="nav-icon">⌘</span> Memory library <span id="memory-count" class="count-pill">0</span></button>
+      <div class="side-divider"></div>
+      <div class="side-heading"><span>RECENT CONVERSATIONS</span><button id="refresh-chats" aria-label="Refresh conversations">↻</button></div>
+      <div id="conversation-list" class="conversation-list"><div class="empty-side">Your conversations will appear here.</div></div>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-icon">✳</span><div><strong>Your memory, your control</strong><small>Review, edit or archive anything the agent remembers.</small></div></div>
+        <div class="sidebar-footer"><span class="status-pulse"></span> LOCAL SESSION <span class="version">v1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand">context<span>memory</span></div>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="topbar-title">Assistant</strong></div>
+        <div class="topbar-right"><span id="api-status" class="api-status"><i></i> Checking model</span><button id="clear-data" class="icon-button" title="Delete all data in this browser session">⌫</button><div class="avatar">A</div></div>
+      </header>
+
+      <section class="workspace-grid">
+        <section class="chat-panel" id="chat-view">
+          <div class="chat-scroll" id="chat-scroll">
+            <div class="welcome" id="welcome-screen">
+              <div class="eyebrow"><span class="eyebrow-line"></span> CONTEXT-AWARE AI</div>
+              <h1>More context.<br><em>Better conversations.</em></h1>
+              <p class="welcome-copy">An assistant that learns what matters, retrieves the right context, and keeps its memory transparent and under your control.</p>
+              <div class="capability-row"><span>◉ Persistent memory</span><span>⌘ Semantic retrieval</span><span>↗ MCP tools</span></div>
+              <div class="suggestion-grid">
+                <button class="suggestion" data-prompt="Remember that I prefer concise explanations with practical examples."><span class="suggestion-icon mint">✳</span><strong>Teach my preferences</strong><small>Save a preference and see how memory works.</small><span class="suggestion-arrow">↗</span></button>
+                <button class="suggestion" data-prompt="I'm building a portfolio project about context-aware AI agents. Help me plan the next milestone."><span class="suggestion-icon violet">⌘</span><strong>Continue a project</strong><small>Use context from earlier conversations.</small><span class="suggestion-arrow">↗</span></button>
+                <button class="suggestion" data-prompt="What kinds of information should an AI assistant remember, and what should it avoid storing?"><span class="suggestion-icon blue">◇</span><strong>Explore memory design</strong><small>Discuss relevance, privacy and memory lifecycle.</small><span class="suggestion-arrow">↗</span></button>
+                <button class="suggestion" data-prompt="Explain how semantic retrieval and recency ranking work together."><span class="suggestion-icon amber">⌁</span><strong>Understand retrieval</strong><small>Explore how relevant memories are selected.</small><span class="suggestion-arrow">↗</span></button>
+              </div>
+            </div>
+            <div id="messages" class="messages"></div>
+            <div id="typing-indicator" class="typing-indicator hidden"><span></span><span></span><span></span><small>Retrieving context · updating memory · composing</small></div>
+          </div>
+          <div class="composer-wrap">
+            <form id="chat-form" class="composer">
+              <textarea id="message-input" rows="1" maxlength="4000" placeholder="Ask something or tell me what to remember…" aria-label="Message"></textarea>
+              <div class="composer-bottom"><div class="composer-hint"><span class="sparkle">✧</span> Context is retrieved automatically when relevant</div><div class="composer-actions"><span id="char-count">0 / 4000</span><button type="submit" id="send-button" class="send-button" aria-label="Send message">↑</button></div></div>
+            </form>
+            <div class="disclaimer">AI can make mistakes. Review important information and manage saved memories in the panel.</div>
+          </div>
+        </section>
+
+        <aside class="memory-panel" id="memory-panel">
+          <div class="panel-header"><div><div class="eyebrow">PERSONAL CONTEXT</div><h2>Memory library</h2></div><button id="reload-memories" class="icon-button" title="Refresh memories">↻</button></div>
+          <p class="panel-description">Facts and preferences available to the assistant. Memories are scoped to this browser session.</p>
+          <div class="memory-summary"><div><span class="summary-number" id="active-memory-count">0</span><span class="summary-label">ACTIVE MEMORIES</span></div><div class="summary-icon">✳</div></div>
+          <form id="memory-form" class="memory-add-form"><label for="memory-input">ADD A MEMORY</label><div class="memory-input-row"><input id="memory-input" maxlength="1000" placeholder="e.g. I prefer concise answers" required><button type="submit" aria-label="Add memory">＋</button></div></form>
+          <div class="memory-list-heading"><span>STORED CONTEXT</span><span id="memory-sort-label">MOST RECENT</span></div>
+          <div id="memory-list" class="memory-list"><div class="memory-empty"><span>✳</span><strong>No memories yet</strong><small>Tell the assistant something worth remembering, or add it above.</small></div></div>
+          <div class="memory-footer"><span class="lock-icon">▣</span><span>Only this browser session can access these memories. Clear your session data at any time.</span></div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <div id="access-gate" class="access-gate hidden">
+    <form id="access-form" class="access-card">
+      <div class="access-mark">✳</div>
+      <div class="eyebrow">PRIVATE DEMO</div>
+      <h2>Unlock the workspace</h2>
+      <p>This portfolio demo is protected with a shared access password. Enter the password provided by the project owner.</p>
+      <input id="access-password" type="password" autocomplete="current-password" placeholder="Demo access password" required>
+      <div id="access-error" class="access-error"></div>
+      <button type="submit">Unlock demo <span>→</span></button>
+    </form>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
